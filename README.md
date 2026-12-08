@@ -20,7 +20,7 @@ CreatorDesk is a FlutterFlow/Firebase prototype for a creator–reviewer content
 
 Owner/editor URL: https://app.flutterflow.io/project/creator-desk-2ah4e9
 
-This address may require project access. An independently usable app link, evaluator account access, and a relevant CreatorDesk GitHub repository link have not been verified in the supplied materials. No credentials are included. The current archive has not been published to GitHub or submitted to Brightspace.
+This address may require project access. An independently usable app link, evaluator account access, and a relevant CreatorDesk GitHub repository link have not been verified in the supplied materials. No credentials are included. This repository contains the CreatorDesk capstone documentation, final presentation, Firestore security rules, test results, and supporting evidence. The working application is maintained separately in FlutterFlow.
 
 ## Evidence and current limits
 
