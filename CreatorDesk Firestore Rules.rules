@@ -1,0 +1,117 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Roles are stored in an owner's protected profile. A missing role does not
+    // authorize posts access while FlutterFlow finishes creating the profile.
+    function hasRole(role) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid))
+          .data.get('role', '') == role;
+    }
+
+    function nonblank(value) {
+      return value is string && value.size() > 0 && !value.matches('^\\s*$');
+    }
+
+    match /users/{userId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      allow read: if isOwner();
+      allow create: if isOwner()
+        && request.resource.data.uid == userId
+        && request.resource.data.keys().hasOnly([
+          'uid', 'email', 'display_name', 'photo_url',
+          'created_time', 'phone_number', 'role'
+        ])
+        && request.resource.data.get('role', 'creator') == 'creator';
+      allow update: if isOwner()
+        && request.resource.data.role == resource.data.get('role', 'creator')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'email', 'display_name', 'photo_url', 'phone_number', 'role'
+        ]);
+      allow delete: if false;
+    }
+
+    function postFields() {
+      return [
+        'creatorId', 'title', 'caption', 'platform', 'plannedPostAt',
+        'status', 'reviewerComment', 'createdAt', 'updatedAt'
+      ];
+    }
+
+    function validPost(data) {
+      return data.keys().hasAll([
+          'creatorId', 'title', 'caption', 'platform', 'plannedPostAt',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly(postFields())
+        && nonblank(data.creatorId)
+        && nonblank(data.title)
+        && nonblank(data.caption)
+        && nonblank(data.platform)
+        && data.plannedPostAt is timestamp
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.status in ['Draft', 'In Review', 'Changes Requested', 'Approved']
+        && data.get('reviewerComment', '') is string;
+    }
+
+    function creatorUpdate() {
+      return hasRole('creator')
+        && resource.data.creatorId == request.auth.uid
+        && resource.data.status in ['Draft', 'Changes Requested']
+        && (request.resource.data.status == resource.data.status
+          || request.resource.data.status == 'In Review')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'title', 'caption', 'platform', 'plannedPostAt', 'status', 'updatedAt'
+        ]);
+    }
+
+    function reviewerUpdate() {
+      return hasRole('reviewer')
+        && resource.data.creatorId != request.auth.uid
+        && resource.data.status == 'In Review'
+        && (request.resource.data.status == 'Approved'
+          || (request.resource.data.status == 'Changes Requested'
+            && nonblank(request.resource.data.get('reviewerComment', ''))))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'reviewerComment', 'updatedAt'
+        ]);
+    }
+
+    match /posts/{postId} {
+      // Queries must carry the same restrictions: creatorId == current UID for
+      // creators; an allowed status filter for reviewers. Rules are not filters.
+      allow read: if (hasRole('creator')
+          && resource.data.creatorId == request.auth.uid)
+        || (hasRole('reviewer')
+          && resource.data.status in ['In Review', 'Changes Requested', 'Approved']);
+
+      allow create: if hasRole('creator')
+        && validPost(request.resource.data)
+        && request.resource.data.creatorId == request.auth.uid
+        && request.resource.data.status == 'Draft'
+        && request.resource.data.get('reviewerComment', '') == '';
+
+      // Type checks support FlutterFlow's Current Time values. The original
+      // creatorId and createdAt cannot change because neither appears in an
+      // update allowlist. In Review and Approved content is locked.
+      allow update: if validPost(request.resource.data)
+        && (creatorUpdate() || reviewerUpdate());
+
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
