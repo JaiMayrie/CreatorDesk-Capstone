@@ -1,0 +1,49 @@
+CreatorDesk combined publish candidate: local emulator test results
+Run: December 2, 2026, approximately 23:36 UTC (6:36 p.m. America/Indianapolis).
+Captured from .publish-verification/publish-test-run.log.
+Expected permission-denial and emulator startup logs omitted.
+
+✔ complete draft, feedback, revision, resubmission, approval flow persists (1681.884642ms)
+✔ FlutterFlow can create a base user profile then initialize creator role (122.796242ms)
+✔ a profile without a role cannot access posts before role initialization (98.996277ms)
+✔ client cannot create a reviewer profile (64.4313ms)
+✔ client cannot create a profile for another UID or with an unknown field (77.830314ms)
+✔ owners can read and update normal profile fields (133.096696ms)
+✔ own role changes are blocked, including reviewer demotion and role deletion (115.295867ms)
+✔ profile UID and creation time are immutable; delete is blocked (83.575655ms)
+✔ unauthenticated and other-account profile reads are denied (145.931327ms)
+✔ unauthenticated post read and creation are denied (88.155539ms)
+✔ another creator cannot read or edit the owner post (70.033512ms)
+✔ creator cannot create a post under another owner (73.613593ms)
+✔ reviewer cannot create posts (49.376752ms)
+✔ new posts must begin as Draft with empty reviewer feedback (216.859714ms)
+✔ creator can edit own Draft and Changes Requested content (123.640894ms)
+✔ creator edits are blocked during review and after approval (144.591943ms)
+✔ creator cannot self-approve, request changes, or revert submitted status (219.03014ms)
+✔ creator cannot edit or remove reviewer feedback (79.523595ms)
+✔ ownership and createdAt stay immutable on creator and reviewer writes (125.188281ms)
+✔ reviewer cannot read never-submitted drafts (69.074502ms)
+✔ reviewer can read submitted and later-state posts (133.213197ms)
+✔ reviewer cannot change caption or other creator content while deciding (91.428769ms)
+✔ requesting changes requires nonempty non-whitespace feedback (108.916567ms)
+✔ reviewer may approve only an In Review post (121.872865ms)
+✔ reviewer cannot revert, silently rewrite feedback, or approve own historical post (111.905857ms)
+✔ draft creation accepts an omitted initial feedback field (105.105919ms)
+✔ malformed, incomplete, or extra post fields are rejected (88.332763ms)
+✔ client timestamps work and fields remain valid on update (64.082472ms)
+✔ creator and reviewer post deletion is denied (82.258273ms)
+✔ creator query succeeds only when constrained to own UID (124.235476ms)
+✔ reviewer status-filtered queue is allowed but an unfiltered or Draft queue is denied (93.880671ms)
+✔ proposal fixture filters and orders 25 matches across batches of 10, 10, 5 (146.19718ms)
+✔ unknown collection access remains denied (91.673641ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5519.21429
+✔  Script exited successfully (code 0)
+
+Outer Firebase CLI process exit code: 0
